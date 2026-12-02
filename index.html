@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AWS Certified AI Practitioner（AIF-C01）原创例题题库。" />
+    <title>AIF-C01 例题题库</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">AWS Certified AI Practitioner</p>
+          <h1>AIF-C01 例题题库</h1>
+          <p class="subtitle">100 道原创情景例题 · 答题后即时查看解析</p>
+        </div>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="切换深色模式">☾</button>
+      </header>
+
+      <section class="stats-card" aria-label="学习进度">
+        <div>
+          <span class="stat-label">已完成</span>
+          <strong id="completed-count">0 / 100</strong>
+        </div>
+        <div>
+          <span class="stat-label">正确率</span>
+          <strong id="accuracy">--</strong>
+        </div>
+        <div>
+          <span class="stat-label">收藏</span>
+          <strong id="favorite-count">0</strong>
+        </div>
+        <button id="random-button" class="secondary-button" type="button">随机一题</button>
+      </section>
+
+      <section class="filter-bar" aria-label="题目筛选">
+        <label>
+          <span>范围</span>
+          <select id="filter-select">
+            <option value="all">全部题目</option>
+            <option value="favorite">仅看收藏</option>
+            <option value="wrong">仅看错题</option>
+            <option value="域 1">域 1：AI 与机器学习基础</option>
+            <option value="域 2">域 2：生成式 AI 基础</option>
+            <option value="域 3">域 3：基础模型的应用</option>
+            <option value="域 4">域 4：负责任的 AI</option>
+            <option value="域 5">域 5：安全、合规与治理</option>
+          </select>
+        </label>
+        <button id="reset-button" class="text-button" type="button">重置本机进度</button>
+      </section>
+
+      <section id="quiz-card" class="quiz-card" aria-live="polite">
+        <div class="question-meta">
+          <span id="question-domain" class="domain-badge"></span>
+          <span id="question-number"></span>
+        </div>
+        <div class="question-heading">
+          <h2 id="question-text"></h2>
+          <button id="favorite-button" class="favorite-button" type="button" aria-label="收藏本题">☆ 收藏</button>
+        </div>
+        <div id="options" class="options" role="radiogroup" aria-label="题目选项"></div>
+        <aside id="explanation" class="explanation" hidden>
+          <strong id="result-title"></strong>
+          <p id="explanation-text"></p>
+        </aside>
+      </section>
+
+      <nav class="navigation" aria-label="题目导航">
+        <button id="previous-button" class="secondary-button" type="button">← 上一题</button>
+        <label class="jump-control">
+          <span>跳至</span>
+          <input id="jump-input" type="number" min="1" max="100" inputmode="numeric" />
+          <span>题</span>
+        </label>
+        <button id="next-button" class="secondary-button" type="button">下一题 →</button>
+      </nav>
+
+      <footer>
+        <p>本题库为基于公开考试范围整理的原创练习材料，不含官方机考原题或官方练习题原文。</p>
+      </footer>
+    </main>
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
