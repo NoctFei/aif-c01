@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="AWS Certified AI Practitioner（AIF-C01）原创例题题库。" />
+    <meta name="description" content="AIF-C01 自建题库：AWS Certified AI Practitioner 原创练习题。" />
     <meta name="theme-color" content="#146eb4" />
-    <title>AIF-C01 例题题库</title>
+    <title>AIF-C01 自建题库</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -14,8 +14,8 @@
       <header class="hero">
         <div>
           <p class="eyebrow">AWS Certified AI Practitioner</p>
-          <h1>AIF-C01 例题题库</h1>
-          <p class="subtitle">100 道原创情景例题 · 答题后即时查看解析</p>
+          <h1>AIF-C01 自建题库</h1>
+          <p class="subtitle"><span id="question-total">300</span> 道原创情景例题 · 答题后即时查看解析</p>
         </div>
         <button id="theme-toggle" class="icon-button" type="button" aria-label="切换深色模式">☾</button>
       </header>
@@ -23,7 +23,7 @@
       <section class="stats-card" aria-label="学习进度">
         <div>
           <span class="stat-label">已完成</span>
-          <strong id="completed-count">0 / 100</strong>
+          <strong id="completed-count">0 / 300</strong>
         </div>
         <div>
           <span class="stat-label">正确率</span>
@@ -50,7 +50,10 @@
 
       <section id="quiz-card" class="quiz-card" aria-live="polite">
         <div class="question-meta">
-          <span id="question-domain" class="domain-badge"></span>
+          <span class="question-tags">
+            <span id="question-domain" class="domain-badge"></span>
+            <span id="question-type" class="type-badge"></span>
+          </span>
           <span id="question-number"></span>
         </div>
         <div class="question-heading">
@@ -58,6 +61,9 @@
           <button id="favorite-button" class="favorite-button" type="button" aria-label="收藏本题">☆ 收藏</button>
         </div>
         <div id="options" class="options" role="radiogroup" aria-label="题目选项"></div>
+        <div id="answer-actions" class="answer-actions" hidden>
+          <button id="submit-button" class="secondary-button" type="button">提交答案</button>
+        </div>
         <aside id="explanation" class="explanation" hidden>
           <strong id="result-title"></strong>
           <p id="explanation-text"></p>
@@ -68,7 +74,7 @@
         <button id="previous-button" class="secondary-button" type="button">← 上一题</button>
         <label class="jump-control">
           <span>跳至</span>
-          <input id="jump-input" type="number" min="1" max="100" inputmode="numeric" />
+          <input id="jump-input" type="number" min="1" inputmode="numeric" />
           <span>题</span>
         </label>
         <button id="next-button" class="secondary-button" type="button">下一题 →</button>
@@ -79,6 +85,11 @@
       </footer>
     </main>
     <script src="questions.js"></script>
+    <script src="questions-domain1.js"></script>
+    <script src="questions-domain2.js"></script>
+    <script src="questions-domain3.js"></script>
+    <script src="questions-domain4.js"></script>
+    <script src="questions-domain5.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
