@@ -20,7 +20,7 @@
 
 GitHub Pages 构建完成后，站点地址通常为：
 
-`https://NoctFei.github.io/aif-c01-example-question-bank/`
+`https://noctfei.github.io/aif-c01/`
 
 ## 说明
 
