@@ -1,24 +1,48 @@
 const questions = [];
 
 /**
- * 为指定题目生成稳定但不固定为 A 的选项顺序；同一道题在刷新后保持一致。
+ * 为指定题目生成稳定且无规律的选项顺序；同一道题在刷新后保持一致。
+ * @param {number} questionId 题目编号
+ * @param {number} optionCount 选项数量
+ * @returns {number[]} 显示顺序对应的原始选项下标
+ */
+function createShuffledOptionOrder(questionId, optionCount) {
+  const order = Array.from({ length: optionCount }, (_, index) => index);
+  let seed = (questionId + 0x5a7) >>> 0;
+  seed = Math.imul(seed ^ (seed >>> 16), 0x85ebca6b) >>> 0;
+  seed = Math.imul(seed ^ (seed >>> 13), 0xc2b2ae35) >>> 0;
+  seed ^= seed >>> 16;
+
+  // 使用哈希后的固定伪随机序列，避免题号相邻时出现可预测的答案循环。
+  for (let index = order.length - 1; index > 0; index -= 1) {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let random = seed;
+    random = Math.imul(random ^ (random >>> 15), random | 1);
+    random ^= random + Math.imul(random ^ (random >>> 7), random | 61);
+    random = (random ^ (random >>> 14)) >>> 0;
+    const swapIndex = Math.floor((random / 0x100000000) * (index + 1));
+    [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
+  }
+  return order;
+}
+
+/**
+ * 还原 v3 题库的选项顺序，仅用于迁移已保存的本机答题记录。
  * @param {number} questionId 题目编号
  * @param {number} optionCount 选项数量
  * @param {number[]} answers 原始正确选项下标
- * @returns {number[]} 显示顺序对应的原始选项下标
+ * @returns {number[]} v3 展示顺序对应的原始选项下标
  */
-function createShuffledOptionOrder(questionId, optionCount, answers) {
+function createV3OptionOrder(questionId, optionCount, answers) {
   const order = Array.from({ length: optionCount }, (_, index) => index);
   let seed = (questionId * 1103515245 + 12345) >>> 0;
 
-  // 使用固定伪随机序列，避免每次刷新后题目和正确答案的位置发生变化。
   for (let index = order.length - 1; index > 0; index -= 1) {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     const swapIndex = seed % (index + 1);
     [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
   }
 
-  // 让单选题正确项在 A-D 间均匀轮换，避免大量原始第一个选项仍集中显示为 A。
   const targetIndex = (questionId - 1) % optionCount;
   const correctIndex = order.indexOf(answers[0]);
   [order[targetIndex], order[correctIndex]] = [order[correctIndex], order[targetIndex]];
@@ -36,7 +60,8 @@ function createShuffledOptionOrder(questionId, optionCount, answers) {
 function addQuestion(domain, question, options, answer, explanation) {
   const answers = Array.isArray(answer) ? answer : [answer];
   const id = questions.length + 1;
-  const optionOrder = createShuffledOptionOrder(id, options.length, answers);
+  const optionOrder = createShuffledOptionOrder(id, options.length);
+  const v3OptionOrder = createV3OptionOrder(id, options.length, answers);
   questions.push({
     id,
     domain,
@@ -44,6 +69,7 @@ function addQuestion(domain, question, options, answer, explanation) {
     options: optionOrder.map((index) => options[index]),
     answer: answers.map((index) => optionOrder.indexOf(index)).sort((left, right) => left - right),
     optionOrder,
+    v3OptionOrder,
     type: answers.length > 1 ? "multiple" : "single",
     explanation,
   });
