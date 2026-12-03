@@ -1,4 +1,5 @@
-const STORAGE_KEY = "aif-c01-example-question-bank-state-v2";
+const STORAGE_KEY = "aif-c01-example-question-bank-state-v3";
+const LEGACY_STORAGE_KEY = "aif-c01-example-question-bank-state-v2";
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
 let state = loadState();
@@ -31,13 +32,23 @@ const elements = {
 };
 
 /**
- * 读取保存在浏览器本机的答题、收藏和主题状态；旧版单个选项记录会转为数组。
+ * 读取保存在浏览器本机的答题、收藏和主题状态，并把旧版选项位置迁移到洗牌后的顺序。
  * @returns {{answers: Record<string, boolean>, selectedAnswers: Record<string, number[]>, favorites: number[], theme: string}}
  */
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    const selectedAnswers = Object.fromEntries(Object.entries(saved?.selectedAnswers ?? {}).map(([id, answer]) => [id, Array.isArray(answer) ? answer : [answer]]));
+    const currentState = localStorage.getItem(STORAGE_KEY);
+    const saved = JSON.parse(currentState ?? localStorage.getItem(LEGACY_STORAGE_KEY));
+    const isLegacyState = currentState === null;
+    const selectedAnswers = Object.fromEntries(Object.entries(saved?.selectedAnswers ?? {}).map(([id, answer]) => {
+      const previousSelections = Array.isArray(answer) ? answer : [answer];
+      const question = questions.find((item) => item.id === Number(id));
+      // v2 保存的是题目原始选项下标，需映射到当前展示顺序才能正确显示已答记录。
+      const selections = isLegacyState && question
+        ? previousSelections.map((index) => question.optionOrder.indexOf(index)).filter((index) => index >= 0)
+        : previousSelections;
+      return [id, selections.sort((left, right) => left - right)];
+    }));
     return {
       answers: saved?.answers ?? {},
       selectedAnswers,
