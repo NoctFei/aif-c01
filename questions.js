@@ -1,6 +1,31 @@
 const questions = [];
 
 /**
+ * 为指定题目生成稳定但不固定为 A 的选项顺序；同一道题在刷新后保持一致。
+ * @param {number} questionId 题目编号
+ * @param {number} optionCount 选项数量
+ * @param {number[]} answers 原始正确选项下标
+ * @returns {number[]} 显示顺序对应的原始选项下标
+ */
+function createShuffledOptionOrder(questionId, optionCount, answers) {
+  const order = Array.from({ length: optionCount }, (_, index) => index);
+  let seed = (questionId * 1103515245 + 12345) >>> 0;
+
+  // 使用固定伪随机序列，避免每次刷新后题目和正确答案的位置发生变化。
+  for (let index = order.length - 1; index > 0; index -= 1) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const swapIndex = seed % (index + 1);
+    [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
+  }
+
+  // 让单选题正确项在 A-D 间均匀轮换，避免大量原始第一个选项仍集中显示为 A。
+  const targetIndex = (questionId - 1) % optionCount;
+  const correctIndex = order.indexOf(answers[0]);
+  [order[targetIndex], order[correctIndex]] = [order[correctIndex], order[targetIndex]];
+  return order;
+}
+
+/**
  * 添加一道题目并自动分配连续题号；答案传入数组时自动作为多选题处理。
  * @param {string} domain 所属考试域
  * @param {string} question 情景化题干
@@ -10,12 +35,15 @@ const questions = [];
  */
 function addQuestion(domain, question, options, answer, explanation) {
   const answers = Array.isArray(answer) ? answer : [answer];
+  const id = questions.length + 1;
+  const optionOrder = createShuffledOptionOrder(id, options.length, answers);
   questions.push({
-    id: questions.length + 1,
+    id,
     domain,
     question,
-    options,
-    answer: answers.sort((left, right) => left - right),
+    options: optionOrder.map((index) => options[index]),
+    answer: answers.map((index) => optionOrder.indexOf(index)).sort((left, right) => left - right),
+    optionOrder,
     type: answers.length > 1 ? "multiple" : "single",
     explanation,
   });
