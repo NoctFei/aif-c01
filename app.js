@@ -1,5 +1,6 @@
-const STORAGE_KEY = "aif-c01-example-question-bank-state-v3";
-const LEGACY_STORAGE_KEY = "aif-c01-example-question-bank-state-v2";
+const STORAGE_KEY = "aif-c01-example-question-bank-state-v4";
+const V3_STORAGE_KEY = "aif-c01-example-question-bank-state-v3";
+const V2_STORAGE_KEY = "aif-c01-example-question-bank-state-v2";
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
 let state = loadState();
@@ -32,29 +33,39 @@ const elements = {
 };
 
 /**
- * 读取保存在浏览器本机的答题、收藏和主题状态，并把旧版选项位置迁移到洗牌后的顺序。
+ * 读取保存在浏览器本机的答题、收藏和主题状态，并把旧版选项位置迁移到当前随机顺序。
  * @returns {{answers: Record<string, boolean>, selectedAnswers: Record<string, number[]>, favorites: number[], theme: string}}
  */
 function loadState() {
   try {
-    const currentState = localStorage.getItem(STORAGE_KEY);
-    const saved = JSON.parse(currentState ?? localStorage.getItem(LEGACY_STORAGE_KEY));
-    const isLegacyState = currentState === null;
+    const v4State = localStorage.getItem(STORAGE_KEY);
+    const v3State = localStorage.getItem(V3_STORAGE_KEY);
+    const v2State = localStorage.getItem(V2_STORAGE_KEY);
+    const saved = JSON.parse(v4State ?? v3State ?? v2State);
+    const sourceVersion = v4State !== null ? "v4" : v3State !== null ? "v3" : "v2";
     const selectedAnswers = Object.fromEntries(Object.entries(saved?.selectedAnswers ?? {}).map(([id, answer]) => {
       const previousSelections = Array.isArray(answer) ? answer : [answer];
       const question = questions.find((item) => item.id === Number(id));
-      // v2 保存的是题目原始选项下标，需映射到当前展示顺序才能正确显示已答记录。
-      const selections = isLegacyState && question
-        ? previousSelections.map((index) => question.optionOrder.indexOf(index)).filter((index) => index >= 0)
+      if (sourceVersion === "v4" || !question) return [id, previousSelections.sort((left, right) => left - right)];
+
+      // v2 的下标对应原始选项；v3 的下标须先还原为原始选项，再映射到当前顺序。
+      const originalSelections = sourceVersion === "v3"
+        ? previousSelections.map((index) => question.v3OptionOrder[index]).filter((index) => index !== undefined)
         : previousSelections;
+      const selections = originalSelections
+        .map((index) => question.optionOrder.indexOf(index))
+        .filter((index) => index >= 0);
       return [id, selections.sort((left, right) => left - right)];
     }));
-    return {
+    const migratedState = {
       answers: saved?.answers ?? {},
       selectedAnswers,
       favorites: saved?.favorites ?? [],
       theme: saved?.theme === "dark" ? "dark" : "light",
     };
+    // 迁移完成后立即写入 v4，后续加载无需反复转换旧版下标。
+    if (sourceVersion !== "v4") localStorage.setItem(STORAGE_KEY, JSON.stringify(migratedState));
+    return migratedState;
   } catch {
     return { answers: {}, selectedAnswers: {}, favorites: [], theme: "light" };
   }
